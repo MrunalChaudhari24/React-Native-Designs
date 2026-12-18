@@ -1,98 +1,158 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { Stack, useRouter, type Href } from "expo-router";
+import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const PAGES: { route: Href; title: string; subtitle: string; icon: IconName }[] = [
+  { route: "/page1", title: "Page 1", subtitle: "Splash screen", icon: "rocket-outline" },
+  { route: "/page2", title: "Page 2", subtitle: "Explore the next screen", icon: "compass-outline" },
+  { route: "/page3", title: "Page 3", subtitle: "Explore the next screen", icon: "layers-outline" },
+  { route: "/page4", title: "Page 4", subtitle: "Explore the next screen", icon: "grid-outline" },
+  { route: "/page5", title: "Page 5", subtitle: "Explore the next screen", icon: "sparkles-outline" },
+];
+
+export default function Home() {
+  const router = useRouter();
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.root}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar barStyle="light-content" />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <LinearGradient
+        colors={["#1E1B4B", "#4338CA", "#6D28D9"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.hero}
+      >
+        <SafeAreaView edges={["top"]} style={styles.heroInner}>
+          <View style={styles.badge}>
+            <Ionicons name="logo-react" size={16} color="#C7D2FE" />
+            <Text style={styles.badgeText}>React Native</Text>
+          </View>
+          <Text style={styles.title}>Welcome to the{"\n"}World of React Native</Text>
+          <Text style={styles.subtitle}>
+            Pick a screen below to start exploring.
+          </Text>
+        </SafeAreaView>
+        <View style={styles.circleLarge} />
+        <View style={styles.circleSmall} />
+      </LinearGradient>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <ScrollView
+        style={styles.sheet}
+        contentContainerStyle={styles.sheetContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.sectionLabel}>SCREENS</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {PAGES.map((p) => (
+          <Pressable
+            key={p.title}
+            onPress={() => router.push(p.route)}
+            android_ripple={{ color: "#E0E7FF" }}
+            style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+          >
+            <LinearGradient
+              colors={["#6366F1", "#8B5CF6"]}
+              style={styles.iconWrap}
+            >
+              <Ionicons name={p.icon} size={22} color="#fff" />
+            </LinearGradient>
+            <View style={styles.cardText}>
+              <Text style={styles.cardTitle}>{p.title}</Text>
+              <Text style={styles.cardSub}>{p.subtitle}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#A5B4FC" />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  root: { flex: 1, backgroundColor: "#F5F6FF" },
+  hero: {
+    paddingBottom: 56,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    overflow: "hidden",
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  heroInner: { paddingHorizontal: 24, paddingTop: 24 },
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 18,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
+  badgeText: { color: "#E0E7FF", fontSize: 12, fontWeight: "600", letterSpacing: 0.5 },
   title: {
-    textAlign: 'center',
+    color: "#fff",
+    fontSize: 30,
+    fontWeight: "800",
+    lineHeight: 38,
+    letterSpacing: -0.5,
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: { color: "#C7D2FE", fontSize: 15, marginTop: 10, lineHeight: 22 },
+  circleLarge: {
+    position: "absolute",
+    right: -60,
+    top: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: "rgba(255,255,255,0.07)",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  circleSmall: {
+    position: "absolute",
+    right: 50,
+    bottom: -30,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
+  sheet: { flex: 1 },
+  sheetContent: { padding: 20, paddingBottom: 40, gap: 12 },
+  sectionLabel: {
+    color: "#6B7280",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    marginBottom: 4,
+    marginLeft: 4,
+  },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 14,
+    gap: 14,
+    shadowColor: "#4338CA",
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  cardPressed: { transform: [{ scale: 0.98 }], opacity: 0.9 },
+  iconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardText: { flex: 1 },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: "#1E1B4B" },
+  cardSub: { fontSize: 13, color: "#6B7280", marginTop: 2 },
 });
